@@ -53,4 +53,5 @@ async function cycle() {
 
 console.log(`🚀 Catalyst running. DRY_RUN=${process.env.DRY_RUN}. Checking every ${MIN} min. Ctrl+C to stop.`);
 await cycle();
+if (process.env.RUN_ONCE === 'true') process.exit(0);
 setInterval(cycle, MIN * 60_000);
