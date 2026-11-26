@@ -10,6 +10,7 @@ const LOC = {
   fr: 'hl=fr&gl=FR&ceid=FR:fr',
   de: 'hl=de&gl=DE&ceid=DE:de',
   ko: 'hl=ko&gl=KR&ceid=KR:ko',
+  ja: 'hl=ja&gl=JP&ceid=JP:ja',
 };
 type Lang = keyof typeof LOC;
 export type Headline = { title: string; link: string; source: string; date: string };
