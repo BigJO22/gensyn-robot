@@ -7,37 +7,41 @@ import { goEvidence } from './watchers/go';
 import { wikiEvidence } from './watchers/wikipedia';
 import { ietfEvidence } from './watchers/ietf';
 import { chessEvidence } from './watchers/chess';
+import { koreaEvidence } from './watchers/korea';
+import { bundestagEvidence } from './watchers/bundestag';
+import { franceEvidence } from './watchers/france493';
 
 type Watcher = { name: string; match: (m: Market) => boolean; run: (m: Market) => Promise<Evidence | null> };
 
 const watchers: Watcher[] = [
-  { name: 'Node.js', match: m => m.question.includes('nodejs.org/dist/index.json'),
-    run: async m => { const e = await nodejsEvidence(m); return e && e.key.startsWith('listed:') ? e : null; } },
+  { name: 'Node.js', match: m => m.question.includes('nodejs.org/dist/index.json'), run: async m => { const e = await nodejsEvidence(m); return e && e.key.startsWith('listed:') ? e : null; } },
   { name: 'Bun', match: m => m.question.includes('oven-sh/bun'), run: bunEvidence },
   { name: 'Go', match: m => m.question.includes('go.dev/doc/devel/release'), run: goEvidence },
   { name: 'Wikipedia', match: m => m.question.includes('Wikipedia siteinfo'), run: wikiEvidence },
   { name: 'IETF', match: m => m.question.includes('IESG'), run: ietfEvidence },
   { name: 'Chess', match: m => m.question.includes('Sindarov'), run: chessEvidence },
+  { name: 'Korea budget', match: m => m.question.includes('Korean National Assembly'), run: koreaEvidence },
+  { name: 'Bundestag PNOG', match: m => m.question.includes('Pflegeneuordnungsgesetz'), run: bundestagEvidence },
+  { name: 'France 49.3', match: m => m.question.includes('49.3'), run: franceEvidence },
 ];
 
 const MIN = Number(process.env.CHECK_MINUTES ?? 5);
 
 async function cycle() {
-  const stamp = new Date().toISOString().slice(11, 16) + ' UTC';
-  let markets: Market[] = [];
+  console.log(`\n⏰ ${new Date().toISOString()} checking...`);
+  let markets: Market[];
   try { markets = await fetchMarkets(); }
-  catch (e) { console.log(`${stamp} ⚠️ market list error: ${e}`); return; }
-
+  catch (err: any) { console.log('⚠️ could not load markets:', err.message); return; }
   for (const w of watchers) {
     const m = markets.find(w.match);
-    if (!m) { console.log(`${stamp} ${w.name}: market closed for evidence`); continue; }
+    if (!m) { console.log(`➖ ${w.name}: market not open for evidence`); continue; }
     try {
       const e = await w.run(m);
-      if (!e) { console.log(`${stamp} 👀 ${w.name}: nothing decisive yet`); continue; }
-      console.log(`${stamp} 🔔 ${w.name}: CATALYST FIRED`);
+      if (!e) { console.log(`👀 ${w.name}: nothing decisive yet`); continue; }
+      console.log(`🔔 CATALYST FIRED: ${w.name} → ${e.side.toUpperCase()}`);
       await submit(e);
     } catch (err: any) {
-      console.log(`${stamp} ⚠️ ${w.name}: ${String(err?.message ?? err).slice(0, 200)}`);
+      console.log(`⚠️ ${w.name}: ${err.message}`);
     }
   }
 }
