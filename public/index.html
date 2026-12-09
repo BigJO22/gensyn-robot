@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+
+<title>Catalyst — Autonomous Evidence Intelligence</title>
+
+<meta name="description"
+content="Catalyst is an independent autonomous evidence-mining agent for the Delphi prediction market ecosystem.">
+
+<style>
+
+/* RESEARCH EXPLORER */
+
+.research-overview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+.research-stat {
+  padding: 22px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+.research-stat-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  opacity: .6;
+}
+
+.research-stat-value {
+  font-size: 32px;
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.research-list {
+  display: grid;
+  gap: 14px;
+}
+
+.research-card {
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 24px;
+}
+
+.research-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.research-card h3 {
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 500;
+  margin: 12px 0;
+}
+
+.research-status {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+}
+
+.research-status.found {
+  color: #16845b;
+}
+
+.research-status.no_finding {
+  opacity: .65;
+}
+
+.research-status.error {
+  color: #c45151;
+}
+
+.research-meta {
+  font-size: 12px;
+  opacity: .65;
+  margin-top: 14px;
+}
+
+.research-details {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+
+.research-details summary {
+  cursor: pointer;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.research-detail-content {
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.research-detail-content p {
+  margin-bottom: 14px;
+}
+
+.research-quote {
+  border-left: 2px solid var(--lime);
+  padding: 12px 16px;
+  margin: 15px 0;
+  background: var(--surface-alt, transparent);
+}
+
+.research-source {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+.research-source a {
+  color: var(--lime);
+  overflow-wrap: anywhere;
+}
+
+.research-disclaimer {
+  font-size: 11px;
+  opacity: .6;
+  line-height: 1.7;
+  margin-top: 24px;
+}
+
+@media (max-width: 700px) {
+  .research-overview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .research-card {
+    padding: 17px;
+  }
+
+  .research-card-top {
+    flex-direction: column;
+  }
+}
+
+:root {
+  --white: #fff;
+  --black: #101010;
+  --dark: #101113;
+  --card: #181a1d;
+  --border: #303237;
+  --muted: #92969e;
+  --lime: #c7f47b;
+  --purple: #b6a2ff;
+  --red: #ff7777;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  background: var(--dark);
+  color: white;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+.container {
+  width: min(1180px, 90%);
+  margin: auto;
+}
+
+/* NAVIGATION */
+
+.navbar {
+  height: 76px;
+  background: white;
+  color: var(--black);
+  padding: 0 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #eaeaea;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 850;
+  letter-spacing: -1.5px;
+}
+
+.logo span {
+  color: #8dbd4b;
+}
+
+.nav-links {
+  display: flex;
+  gap: 27px;
+  align-items: center;
+  font-size: 12px;
+  color: #666;
+}
+
+.nav-links a:hover {
+  color: #000;
+}
+
+.nav-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #555;
+  font-size: 10px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #aaa;
+  display: inline-block;
+}
+
+.status-dot.online {
+  background: #65b94a;
+}
+
+.status-dot.offline {
+  background: #e45c5c;
+}
+
+.menu-button {
+  display: none;
+  border: 0;
+  background: none;
+  font-size: 23px;
+  cursor: pointer;
+  color: black;
+}
+
+/* HERO */
+
+.hero {
+  background: white;
+  color: #101010;
+  padding: 105px 0 75px;
+}
+
+.hero-inner {
+  width: min(1180px, 90%);
+  margin: auto;
+}
+
+.eyebrow {
+  color: #789e40;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 2px;
+  margin-bottom: 30px;
+}
+
+.hero h1 {
+  max-width: 950px;
+  font-size: clamp(48px, 8vw, 100px);
+  line-height: .98;
+  letter-spacing: -6px;
+  font-weight: 650;
+  margin: 0;
+}
+
+.hero h1 span {
+  color: #8dbd4b;
+}
+
+.hero-description {
+  color: #656565;
+  font-size: 16px;
+  line-height: 1.9;
+  max-width: 620px;
+  margin-top: 32px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-top: 35px;
+  flex-wrap: wrap;
+}
+
+.primary-link {
+  display: inline-block;
+  padding: 14px 20px;
+  background: #111;
+  color: white;
+  font-size: 12px;
+}
+
+.secondary-link {
+  font-size: 12px;
+  border-bottom: 1px solid #111;
+  padding-bottom: 5px;
+}
+
+.hero-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-top: 85px;
+  border-top: 1px solid #e8e8e8;
+  padding-top: 23px;
+  flex-wrap: wrap;
+  color: #777;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.hero-meta strong {
+  color: #111;
+}
+
+/* DARK CONTENT */
+
+.technical {
+  background: var(--dark);
+}
+
+.section {
+  padding: 80px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-number {
+  color: var(--lime);
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+}
+
+.section-title {
+  font-size: clamp(27px, 4vw, 43px);
+  letter-spacing: -2px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.section-intro {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
+  max-width: 650px;
+  margin-top: 18px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 25px;
+  margin-bottom: 35px;
+}
+
+.section-heading-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+  max-width: 300px;
+}
+
+/* INTRODUCTION */
+
+.intro-grid {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 50px;
+  align-items: start;
+}
+
+.intro-copy {
+  color: #b6b8be;
+  font-size: 14px;
+  line-height: 2;
+}
+
+.intro-copy p {
+  margin: 0 0 20px;
+}
+
+.statement {
+  font-size: clamp(25px, 3vw, 38px);
+  line-height: 1.35;
+  letter-spacing: -1.2px;
+  color: white;
+}
+
+.statement span {
+  color: var(--lime);
+}
+
+.info-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 28px;
+}
+
+.info-card-label {
+  color: var(--lime);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  margin-bottom: 20px;
+}
+
+.info-card h3 {
+  font-size: 20px;
+  margin: 0 0 15px;
+}
+
+.info-card p {
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+/* PROCESS */
+
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--border);
+}
+
+.process-item {
+  padding: 25px;
+  border-right: 1px solid var(--border);
+}
+
+.process-item:last-child {
+  border-right: none;
+}
+
+.process-number {
+  color: var(--lime);
+  font-size: 11px;
+  margin-bottom: 30px;
+}
+
+.process-item h3 {
+  font-size: 16px;
+  margin: 0 0 13px;
+}
+
+.process-item p {
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+/* ECOSYSTEM */
+
+.contribution-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.contribution-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 27px;
+}
+
+.contribution-card .number {
+  color: var(--lime);
+  font-size: 11px;
+}
+
+.contribution-card h3 {
+  font-size: 17px;
+  margin: 23px 0 12px;
+}
+
+.contribution-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+/* USERS */
+
+.users-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.user-card {
+  border: 1px solid var(--border);
+  padding: 23px;
+}
+
+.user-card h3 {
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+
+.user-card p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+/* STATS */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--border);
+}
+
+.stat {
+  padding: 25px;
+  border-right: 1px solid var(--border);
+}
+
+.stat:last-child {
+  border-right: none;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.stat-value {
+  font-size: 36px;
+  font-weight: 650;
+  letter-spacing: -2px;
+  margin-top: 20px;
+}
+
+.stat-note {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 10px;
+}
+
+.lime { color: var(--lime); }
+.purple { color: var(--purple); }
+.red { color: var(--red); }
+
+/* MARKETS */
+
+.market-controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.market-controls input,
+.market-controls select {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: white;
+  padding: 12px 14px;
+  font-size: 12px;
+  outline: none;
+}
+
+.market-controls input {
+  flex: 1;
+  min-width: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 17px;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  background: var(--card);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+td {
+  font-size: 12px;
+  color: #d7d9de;
+}
+
+tbody tr {
+  cursor: pointer;
+}
+
+tbody tr:hover {
+  background: #202328;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border: 1px solid #45484e;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.badge.good {
+  color: var(--lime);
+  border-color: #52683c;
+}
+
+.badge.warning {
+  color: #e9c87c;
+  border-color: #62502c;
+}
+
+.empty {
+  padding: 30px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+/* WATCHERS */
+
+.watcher-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.watcher-card {
+  padding: 20px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+.watcher-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: center;
+}
+
+.watcher-name {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.watcher-message {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+  margin-top: 15px;
+}
+
+.watcher-time {
+  color: #6f737c;
+  font-size: 10px;
+  margin-top: 15px;
+}
+
+/* ACTIVITY */
+
+.activity-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.panel-heading {
+  padding: 19px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.panel-heading span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.activity-item {
+  padding: 17px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-main {
+  min-width: 0;
+}
+
+.activity-name {
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.activity-message {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.activity-time {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* MARKET MODAL */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.78);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal.open {
+  display: flex;
+}
+
+.modal-content {
+  background: #17191c;
+  border: 1px solid #45484e;
+  width: min(700px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 28px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.modal-close {
+  border: 0;
+  background: none;
+  color: white;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.modal-content h2 {
+  font-size: 23px;
+  line-height: 1.5;
+  margin: 25px 0;
+}
+
+.modal-content h3 {
+  font-size: 12px;
+  margin-top: 25px;
+}
+
+.modal-content p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.modal-link {
+  color: var(--lime);
+  font-size: 12px;
+}
+
+/* FOOTER */
+
+.footer {
+  background: #090a0c;
+  padding: 35px 0;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .5px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 850px) {
+  .hero h1 {
+    letter-spacing: -4px;
+  }
+
+  .intro-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .process-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .process-item:nth-child(2) {
+    border-right: none;
+  }
+
+  .process-item:nth-child(-n+2) {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stat:nth-child(2) {
+    border-right: none;
+  }
+
+  .stat:nth-child(-n+2) {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .users-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width: 600px) {
+  .navbar {
+    height: auto;
+    min-height: 68px;
+    padding: 17px 5%;
+    flex-wrap: wrap;
+  }
+
+  .menu-button {
+    display: block;
+  }
+
+  .nav-status {
+    margin-left: auto;
+  }
+
+  .nav-links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 15px 0;
+    gap: 20px;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .hero {
+    padding: 75px 0 55px;
+  }
+
+  .hero h1 {
+    font-size: clamp(45px, 12vw, 65px);
+    letter-spacing: -3px;
+  }
+
+  .hero-description {
+    font-size: 14px;
+  }
+
+  .hero-meta {
+    margin-top: 55px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .section {
+    padding: 55px 0;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .process-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .process-item {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .process-item:last-child {
+    border-bottom: none;
+  }
+
+  .users-grid,
+  .contribution-grid,
+  .watcher-grid,
+  .activity-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat {
+    padding: 18px 13px;
+  }
+
+  .stat-value {
+    font-size: 29px;
+  }
+
+  .stat-label {
+    font-size: 9px;
+  }
+
+  .market-controls {
+    flex-direction: column;
+  }
+
+  .market-controls input,
+  .market-controls select {
+    width: 100%;
+  }
+
+  .activity-item {
+    flex-direction: column;
+  }
+
+  .activity-time {
+    white-space: normal;
+  }
+
+  .footer-content {
+    flex-direction: column;
+    line-height: 1.8;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <a href="#home" class="logo">CATALYST<span>.</span></a>
+
+  <nav class="nav-links" id="navigation">
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#ecosystem">Ecosystem</a>
+    <a href="#overview">Overview</a>
+    <a href="#markets">Markets</a>
+    <a href="#watchers">Watchers</a>
+    <a href="#research">Research</a>
+    <a href="#activity">Activity</a>
+  </nav>
+
+  <div class="nav-status">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="agentStatus">CONNECTING</span>
+  </div>
+
+  <button class="menu-button" id="menuButton"
+    aria-label="Toggle navigation"
+    aria-expanded="false">☰</button>
+</header>
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+  <div class="hero-inner">
+
+    <div class="eyebrow">
+      AUTONOMOUS EVIDENCE INTELLIGENCE
+    </div>
+
+    <h1>
+      Turning information<br>
+      into <span>verifiable intelligence.</span>
+    </h1>
+
+    <p class="hero-description">
+      Catalyst is an independent evidence-mining agent built to
+      discover, research and verify information relevant to
+      prediction markets. It connects external developments
+      with market questions through structured, inspectable
+      evidence.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#overview" class="primary-link">
+        Explore the agent →
+      </a>
+
+      <a href="#about" class="secondary-link">
+        Discover what we're building
+      </a>
+    </div>
+
+    <div class="hero-meta">
+      <span>PROJECT <strong>CATALYST</strong></span>
+      <span>ECOSYSTEM <strong>DELPHI</strong></span>
+      <span>FOCUS <strong>EVIDENCE MINING</strong></span>
+      <span>MODE <strong>DRY RUN</strong></span>
+    </div>
+
+  </div>
+</section>
+
+<div class="technical">
+<main class="container">
+
+<!-- ABOUT -->
+
+<section class="section" id="about">
+
+  <div class="section-number">01 / THE MISSION</div>
+
+  <div class="intro-grid">
+
+    <div>
+      <h2 class="statement">
+        Better market intelligence begins with
+        <span>better evidence.</span>
+      </h2>
+
+      <div class="intro-copy">
+        <p>
+          Prediction markets are built around questions about
+          real-world events. Answering those questions often
+          requires finding information across official records,
+          announcements, publications and other external sources.
+        </p>
+
+        <p>
+          That information can be scattered, difficult to monitor
+          and time-consuming to evaluate. Catalyst explores how
+          autonomous agents can make this process more systematic.
+        </p>
+
+        <p>
+          Its objective is to monitor relevant markets, identify
+          potential developments, research supporting material,
+          verify that cited sources are accessible and prepare
+          structured evidence for further evaluation.
+        </p>
+
+        <p>
+          Catalyst is not designed to replace human judgement
+          or automatically declare every market resolved.
+          It aims to make the evidence discovery process more
+          transparent, repeatable and inspectable.
+        </p>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-label">THE CATALYST OBJECTIVE</div>
+
+      <h3>From market question to supporting evidence.</h3>
+
+      <p>
+        Build an autonomous workflow that connects prediction
+        market questions with relevant external information,
+        checks the accessibility of supporting sources and
+        prepares evidence that can be inspected before submission.
+      </p>
+
+      <p>
+        The long-term direction is a more observable and
+        systematic evidence discovery process for agent-driven
+        prediction market research.
+      </p>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- PROCESS -->
+
+<section class="section">
+
+  <div class="section-number">02 / HOW IT WORKS</div>
+
+  <div class="section-heading">
+    <h2 class="section-title">The evidence pipeline</h2>
+    <div class="section-heading-note">
+      A structured workflow for discovering and preparing
+      evidence from external information sources.
+    </div>
+  </div>
+
+  <div class="process-grid">
+
+    <div class="process-item">
+      <div class="process-number">01 — MONITOR</div>
+      <h3>Discover markets</h3>
+      <p>
+        Monitor available Delphi markets and identify questions
+        that match Catalyst's configured watchers.
+      </p>
+    </div>
+
+    <div class="process-item">
+      <div class="process-number">02 — RESEARCH</div>
+      <h3>Find information</h3>
+      <p>
+        Search relevant sources and investigate developments
+        that may help address a market question.
+      </p>
+    </div>
+
+    <div class="process-item">
+      <div class="process-number">03 — VERIFY</div>
+      <h3>Check sources</h3>
+      <p>
+        Check source accessibility and whether the supplied
+        quotation can be located in the retrieved material.
+      </p>
+    </div>
+
+    <div class="process-item">
+      <div class="process-number">04 — PREPARE</div>
+      <h3>Structure evidence</h3>
+      <p>
+        Prepare evidence for preliminary validation and
+        potential submission through the appropriate workflow.
+      </p>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ECOSYSTEM CONTRIBUTION -->
+
+<section class="section" id="ecosystem">
+
+  <div class="section-number">03 / ECOSYSTEM CONTRIBUTION</div>
+
+  <div class="section-heading">
+    <h2 class="section-title">Why Catalyst matters</h2>
+    <div class="section-heading-note">
+      Exploring practical ways autonomous agents can contribute
+      to prediction market intelligence.
+    </div>
+  </div>
+
+  <div class="contribution-grid">
+
+    <div class="contribution-card">
+      <div class="number">01 / DISCOVERY</div>
+      <h3>Less manual information hunting</h3>
+      <p>
+        Automated monitoring can help identify relevant
+        developments without requiring someone to repeatedly
+        search every information source manually.
+      </p>
+    </div>
+
+    <div class="contribution-card">
+      <div class="number">02 / TRANSPARENCY</div>
+      <h3>Evidence that can be inspected</h3>
+      <p>
+        By retaining source references and verification results,
+        Catalyst aims to make its research process easier to
+        examine rather than presenting unsupported conclusions.
+      </p>
+    </div>
+
+    <div class="contribution-card">
+      <div class="number">03 / INTELLIGENCE</div>
+      <h3>Connecting information to markets</h3>
+      <p>
+        Catalyst explores how external developments can be
+        matched with specific prediction market questions
+        and their resolution requirements.
+      </p>
+    </div>
+
+    <div class="contribution-card">
+      <div class="number">04 / AGENT INFRASTRUCTURE</div>
+      <h3>Practical autonomous workflows</h3>
+      <p>
+        The project demonstrates an approach to structured
+        monitoring, research, source checking and evidence
+        preparation using autonomous agent workflows.
+      </p>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- WHO CAN USE IT -->
+
+<section class="section" id="audience">
+
+  <div class="section-number">04 / WHO IT IS FOR</div>
+
+  <div class="section-heading">
+    <h2 class="section-title">Built for curious minds.</h2>
+    <div class="section-heading-note">
+      Different participants can benefit from understanding
+      how evidence discovery and autonomous research work.
+    </div>
+  </div>
+
+  <div class="users-grid">
+
+    <div class="user-card">
+      <h3>Prediction market participants</h3>
+      <p>
+        Explore relevant developments and supporting information
+        related to market questions.
+      </p>
+    </div>
+
+    <div class="user-card">
+      <h3>Researchers and analysts</h3>
+      <p>
+        Investigate external sources, examine evidence
+        references and understand the research process.
+      </p>
+    </div>
+
+    <div class="user-card">
+      <h3>Developers</h3>
+      <p>
+        Study the architecture of an autonomous agent that
+        combines market monitoring, research and verification.
+      </p>
+    </div>
+
+    <div class="user-card">
+      <h3>AI agent builders</h3>
+      <p>
+        Explore practical applications of autonomous
+        information discovery and evidence-processing systems.
+      </p>
+    </div>
+
+    <div class="user-card">
+      <h3>Delphi ecosystem participants</h3>
+      <p>
+        Understand how independent evidence-mining agents
+        can contribute to market intelligence workflows.
+      </p>
+    </div>
+
+    <div class="user-card">
+      <h3>Open-source contributors</h3>
+      <p>
+        Explore the project and identify opportunities to
+        improve its monitoring, research and verification systems.
+      </p>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- LIVE OVERVIEW -->
+
+<section class="section" id="overview">
+
+  <div class="section-number">05 / LIVE SYSTEM</div>
+
+  <div class="section-heading">
+    <h2 class="section-title">Catalyst in operation</h2>
+    <div class="section-heading-note">
+      Live figures retrieved from Catalyst's local database.
+      They represent recorded activity, not projected performance.
+    </div>
+  </div>
+
+  <div class="stats">
+
+    <div class="stat">
+      <div class="stat-label">TOTAL MARKETS</div>
+      <div class="stat-value" id="totalMarkets">—</div>
+      <div class="stat-note">Stored market records</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">OPEN MARKETS</div>
+      <div class="stat-value purple" id="openMarkets">—</div>
+      <div class="stat-note">Currently marked open</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">EVIDENCE ACCEPTED</div>
+      <div class="stat-value lime" id="accepted">—</div>
+      <div class="stat-note">Passed preliminary gate</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">DRY RUN EVENTS</div>
+      <div class="stat-value" id="dryRuns">—</div>
+      <div class="stat-note">Not live submissions</div>
+    </div>
+
+  </div>
+
+  <div style="display:flex;gap:25px;flex-wrap:wrap;margin-top:25px;color:var(--muted);font-size:11px">
+    <span>Total activity: <strong id="totalActivity">—</strong></span>
+    <span>Submission events: <strong id="submissions">—</strong></span>
+    <span>Rejected evidence: <strong id="rejected">—</strong></span>
+    <span>Last scan: <strong id="lastScan">—</strong></span>
+  </div>
+
+</section>
+
+<!-- MARKETS -->
+
+<section class="section" id="markets">
+
+  <div class="section-number">06 / MARKET INTELLIGENCE</div>
+
+  <div class="section-heading">
+    <h2 class="section-title">Markets under observation</h2>
+    <div class="section-heading-note" id="marketCount">
+      Loading market records...
+    </div>
+  </div>
+
+  <div class="market-controls">
+    <input
+      type="search"
+      id="marketSearch"
+      placeholder="Search market questions..."
+      aria-label="Search markets"
+    >
+
+    <select id="marketFilter" aria-label="Filter markets">
+      <option value="all">All markets</option>
+      <option value="open">Open markets</option>
+      <option value="closed">Other statuses</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>MARKET QUESTION</th>
+          <th>YES</th>
+          <th>NO</th>
+          <th>STATUS</th>
+          <th>DEADLINE</th>
+        </tr>
+      </thead>
+
+      <tbody id="marketsTable">
+        <tr>
+          <td colspan="5" class="empty">Loading markets...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+<!-- WATCHERS -->
+
+<section class="section" id="watchers">
+
+  <div class="section-number">07 / MONITORING NETWORK</div>
+
+  <div class="section-heading">
+    <h2 class="section-title">The watcher network</h2>
+    <div class="section-heading-note">
+      Ten configured watchers monitor different sources
+      and information categories.
+    </div>
+  </div>
+
+  <div class="watcher-grid" id="watcherGrid">
+    <div class="empty">Loading watcher information...</div>
+  </div>
+
+</section>
+
+<!-- ACTIVITY --><!-- RESEARCH EXPLORER -->
+
+<section class="section" id="research">
+
+  <div class="section-number">08 / RESEARCH INTELLIGENCE</div>
+
+  <div class="section-heading">
+    <h2 class="section-title">Research explorer</h2>
+    <div class="section-heading-note">
+      Explore Catalyst's recorded research, findings and source checks.
+    </div>
+  </div>
+
+  <div class="research-overview">
+    <div class="research-stat">
+      <div class="research-stat-label">Total research runs</div>
+      <div class="research-stat-value" id="researchTotal">—</div>
+    </div>
+    <div class="research-stat">
+      <div class="research-stat-label">Findings identified</div>
+      <div class="research-stat-value" id="researchFound">—</div>
+    </div>
+    <div class="research-stat">
+      <div class="research-stat-label">No finding</div>
+      <div class="research-stat-value" id="researchEmpty">—</div>
+    </div>
+    <div class="research-stat">
+      <div class="research-stat-label">Research errors</div>
+      <div class="research-stat-value" id="researchErrors">—</div>
+    </div>
+  </div>
+
+  <div class="section-heading">
+    <h3 class="section-title" style="font-size:22px">Investigation history</h3>
+    <div class="section-heading-note">
+      Select a record to inspect the information Catalyst retained.
+    </div>
+  </div>
+
+  <div class="research-list" id="researchList">
+    <div class="empty">Loading research history...</div>
+  </div>
+
+  <div class="research-disclaimer">
+    A source quotation match confirms that quoted text appears on the retrieved page.
+    It does not independently establish that the underlying claim is true.
+  </div>
+
+</section>
+
+<section class="section" id="activity">
+
+  <div class="section-number">09 / ACTIVITY & EVIDENCE</div>
+
+  <div class="section-heading">
+    <h2 class="section-title">Recorded operations</h2>
+    <div class="section-heading-note">
+      Recent activity and evidence events recorded by Catalyst.
+    </div>
+  </div>
+
+  <div class="activity-grid">
+
+    <div class="panel">
+      <div class="panel-heading">
+        AGENT ACTIVITY
+        <span>LATEST EVENTS</span>
+      </div>
+
+      <div id="activityList">
+        <div class="empty">Loading activity...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">
+        SUBMISSION HISTORY
+        <span>RECENT EVENTS</span>
+      </div>
+
+      <div id="submissionList">
+        <div class="empty">Loading records...</div>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container footer-content">
+    <span>CATALYST · INDEPENDENT EVIDENCE MINING AGENT</span>
+    <span>BUILT FOR THE DELPHI EVIDENCE MINING ECOSYSTEM</span>
+    <span id="updated">CONNECTING</span>
+  </div>
+</footer>
+
+</div>
+
+<!-- MARKET DETAILS MODAL -->
+
+<div class="modal" id="marketModal" role="dialog"
+     aria-modal="true" aria-labelledby="modalQuestion">
+
+  <div class="modal-content">
+
+    <div class="modal-header">
+      <span class="section-number">MARKET DETAILS</span>
+      <button class="modal-close" id="closeModal"
+        aria-label="Close market details">×</button>
+    </div>
+
+    <h2 id="modalQuestion"></h2>
+
+    <div id="modalInformation"></div>
+
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let allMarkets = [];
+
+const watcherDescriptions = {
+  'Node.js': 'Monitors official Node.js release information.',
+  'Bun': 'Monitors official Bun release information.',
+  'Go': 'Monitors official Go release information.',
+  'Wikipedia': 'Monitors Wikipedia snapshot information.',
+  'IETF': 'Monitors IETF records and standards activity.',
+  'Chess': 'Monitors relevant chess results.',
+  'Korea': 'Monitors Korean National Assembly developments.',
+  'Bundestag': 'Monitors German parliamentary developments.',
+  'France': 'Monitors French constitutional procedure.',
+  'Japan': 'Monitors Japanese parliamentary developments.'
+};
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function formatDate(value) {
+  if (!value) return '—';
+
+  const date = new Date(
+    value.includes('T') ? value : value.replace(' ', 'T') + 'Z'
+  );
+
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString();
+}
+
+async function api(endpoint) {
+  const response = await fetch(endpoint);
+
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+/* MOBILE NAVIGATION */
+
+$('menuButton').addEventListener('click', () => {
+  const navigation = $('navigation');
+  const isOpen = navigation.classList.toggle('open');
+
+  $('menuButton').textContent = isOpen ? '×' : '☰';
+  $('menuButton').setAttribute('aria-expanded', String(isOpen));
+});
+
+$('navigation').querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => {
+    $('navigation').classList.remove('open');
+    $('menuButton').textContent = '☰';
+    $('menuButton').setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* STATUS */
+
+async function loadStatus() {
+  const data = await api('/api/status');
+
+  $('agentStatus').textContent = data.agentStatus.toUpperCase();
+
+  $('statusDot').className =
+    'status-dot ' +
+    (data.agentStatus === 'recent activity'
+      ? 'online'
+      : data.agentStatus === 'stale'
+        ? 'offline'
+        : '');
+
+  $('lastScan').textContent =
+    data.lastScan
+      ? formatDate(data.lastScan.created_at)
+      : 'No scan recorded';
+}
+
+/* STATISTICS */
+
+async function loadStats() {
+  const data = await api('/api/stats');
+
+  $('totalMarkets').textContent = data.totalMarkets;
+  $('openMarkets').textContent = data.openMarkets;
+  $('accepted').textContent = data.acceptedEvidence;
+  $('dryRuns').textContent = data.dryRuns;
+  $('totalActivity').textContent = data.totalActivity;
+  $('submissions').textContent = data.totalSubmissions;
+  $('rejected').textContent = data.rejectedEvidence;
+}
+
+/* MARKETS */
+
+async function loadMarkets() {
+  const data = await api('/api/markets?limit=200');
+
+  allMarkets = data.markets;
+
+  renderMarkets();
+}
+
+function renderMarkets() {
+  const query = $('marketSearch').value.toLowerCase();
+  const filter = $('marketFilter').value;
+
+  const filtered = allMarkets.filter(market => {
+    const matchesSearch =
+      String(market.question || '').toLowerCase().includes(query);
+
+    const matchesFilter =
+      filter === 'all'
+        ? true
+        : filter === 'open'
+          ? market.status === 'open'
+          : market.status !== 'open';
+
+    return matchesSearch && matchesFilter;
+  });
+
+  $('marketCount').textContent =
+    `${filtered.length} of ${allMarkets.length} markets`;
+
+  if (!filtered.length) {
+    $('marketsTable').innerHTML =
+      '<tr><td colspan="5" class="empty">No matching markets.</td></tr>';
+    return;
+  }
+
+  $('marketsTable').innerHTML = filtered.map((market, index) => {
+    let odds = {};
+
+    try {
+      odds = JSON.parse(market.outcomes_json || '{}');
+    } catch {}
+
+    const yes = odds.yes == null
+      ? '—'
+      : (Number(odds.yes) * 100).toFixed(1) + '%';
+
+    const no = odds.no == null
+      ? '—'
+      : (Number(odds.no) * 100).toFixed(1) + '%';
+
+    const actualIndex = allMarkets.indexOf(market);
+
+    return `
+      <tr data-market-index="${actualIndex}">
+        <td>${escapeHtml(market.question)}</td>
+        <td class="lime">${yes}</td>
+        <td>${no}</td>
+        <td><span class="badge">${escapeHtml(market.status)}</span></td>
+        <td>${escapeHtml(formatDate(market.deadline))}</td>
+      </tr>
+    `;
+  }).join('');
+
+  $('marketsTable').querySelectorAll('tr[data-market-index]')
+    .forEach(row => {
+      row.addEventListener('click', () => {
+        showMarket(allMarkets[Number(row.dataset.marketIndex)]);
+      });
+    });
+}
+
+$('marketSearch').addEventListener('input', renderMarkets);
+$('marketFilter').addEventListener('change', renderMarkets);
+
+/* MARKET DETAILS */
+
+function showMarket(market) {
+  let odds = {};
+
+  try {
+    odds = JSON.parse(market.outcomes_json || '{}');
+  } catch {}
+
+  $('modalQuestion').textContent = market.question || 'Market details';
+
+  const resolution = market.rules || 'No resolution criteria stored.';
+  const marketUrl = market.raw_json
+    ? null
+    : null;
+
+  $('modalInformation').innerHTML = `
+    <h3>MARKET STATUS</h3>
+    <p>${escapeHtml(market.status || 'Unknown')}</p>
+
+    <h3>MARKET ODDS</h3>
+    <p>
+      YES: ${odds.yes == null ? '—' : (Number(odds.yes) * 100).toFixed(2) + '%'}
+      <br>
+      NO: ${odds.no == null ? '—' : (Number(odds.no) * 100).toFixed(2) + '%'}
+    </p>
+
+    <h3>DEADLINE</h3>
+    <p>${escapeHtml(formatDate(market.deadline))}</p>
+
+    <h3>RESOLUTION CRITERIA</h3>
+    <p>${escapeHtml(resolution)}</p>
+
+    <h3>FIRST RECORDED</h3>
+    <p>${escapeHtml(formatDate(market.first_seen))}</p>
+  `;
+
+  $('marketModal').classList.add('open');
+}
+
+function closeModal() {
+  $('marketModal').classList.remove('open');
+}
+
+$('closeModal').addEventListener('click', closeModal);
+
+$('marketModal').addEventListener('click', event => {
+  if (event.target === $('marketModal')) closeModal();
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeModal();
+});
+
+/* WATCHERS */
+
+async function loadWatchers() {
+  const data = await api('/api/watchers');
+
+  $('watcherGrid').innerHTML = data.watchers.map(watcher => {
+    const status = watcher.status || 'unknown';
+
+    const good = status === 'evidence_accepted';
+    const badgeClass = good ? 'good' :
+      status === 'error' ? 'warning' : '';
+
+    return `
+      <div class="watcher-card">
+
+        <div class="watcher-top">
+          <div class="watcher-name">${escapeHtml(watcher.name)}</div>
+          <span class="badge ${badgeClass}">
+            ${escapeHtml(status.replaceAll('_', ' '))}
+          </span>
+        </div>
+
+        <div class="watcher-message">
+          ${escapeHtml(watcherDescriptions[watcher.name] || 'Configured information watcher.')}
+          <br><br>
+          ${escapeHtml(watcher.message || 'No recorded activity yet.')}
+        </div>
+
+        <div class="watcher-time">
+          LAST ACTIVITY: ${escapeHtml(formatDate(watcher.lastActivity))}
+        </div>
+
+      </div>
+    `;
+  }).join('');
+}
+
+/* RESEARCH EXPLORER */
+
+function safeSourceUrl(value) {
+  try {
+    const url = new URL(value);
+
+    if (url.protocol === 'https:' || url.protocol === 'http:') {
+      return url.href;
+    }
+  } catch {}
+
+  return null;
+}
+
+async function loadResearch() {
+  const data = await api('/api/research?limit=100');
+
+  const records = data.research || [];
+
+  const found = records.filter(item => item.status === 'found').length;
+  const empty = records.filter(item => item.status === 'no_finding').length;
+  const errors = records.filter(item => item.status === 'error').length;
+
+  $('researchTotal').textContent = data.count;
+  $('researchFound').textContent = found;
+  $('researchEmpty').textContent = empty;
+  $('researchErrors').textContent = errors;
+
+  if (!records.length) {
+    $('researchList').innerHTML =
+      '<div class="empty">No research records have been saved yet.</div>';
+    return;
+  }
+
+  $('researchList').innerHTML = records.map(item => {
+    const status = ['found', 'no_finding', 'error'].includes(item.status)
+      ? item.status
+      : 'unknown';
+
+    const sourceUrl = safeSourceUrl(item.source_url);
+
+    const verification = item.verification_ok === 1
+      ? 'Source quotation matched'
+      : item.verification_ok === 0
+        ? 'Source verification failed'
+        : 'No verification result recorded';
+
+    return `
+      <article class="research-card">
+
+        <div class="research-card-top">
+
+          <div>
+            <span class="research-status ${status}">
+              ${escapeHtml(status.replace('_', ' '))}
+            </span>
+
+            <h3>${escapeHtml(item.market_question)}</h3>
+          </div>
+
+          <div class="research-meta">
+            ${escapeHtml(formatDate(item.created_at))}
+          </div>
+
+        </div>
+
+        <div class="research-meta">
+          MARKET ID: ${escapeHtml(item.market_id)}
+        </div>
+
+        <details class="research-details">
+
+          <summary>Explore research record</summary>
+
+          <div class="research-detail-content">
+
+            ${
+              item.side
+                ? `<p><strong>Position:</strong> ${escapeHtml(item.side.toUpperCase())}</p>`
+                : ''
+            }
+
+            ${
+              item.fact
+                ? `<p><strong>Identified fact:</strong><br>${escapeHtml(item.fact)}</p>`
+                : '<p>No decisive fact was identified in this research run.</p>'
+            }
+
+            ${
+              item.fact_date
+                ? `<p><strong>Fact date:</strong> ${escapeHtml(item.fact_date)}</p>`
+                : ''
+            }
+
+            ${
+              item.new_probability_yes !== null
+                ? `<p><strong>Estimated YES probability:</strong> ${escapeHtml((item.new_probability_yes * 100).toFixed(1))}%</p>`
+                : ''
+            }
+
+            ${
+              item.why_not_priced
+                ? `<p><strong>Why it may not be priced in:</strong><br>${escapeHtml(item.why_not_priced)}</p>`
+                : ''
+            }
+
+            ${
+              item.source_quote
+                ? `<div class="research-quote">${escapeHtml(item.source_quote)}</div>`
+                : ''
+            }
+
+            ${
+              sourceUrl
+                ? `<div class="research-source"><a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">Open original source ↗</a></div>`
+                : ''
+            }
+
+            <p><strong>Verification:</strong> ${escapeHtml(verification)}</p>
+
+            ${
+              item.verification_reason
+                ? `<p>${escapeHtml(item.verification_reason)}</p>`
+                : ''
+            }
+
+            ${
+              item.match_ratio !== null
+                ? `<p><strong>Quote match:</strong> ${escapeHtml((item.match_ratio * 100).toFixed(1))}%</p>`
+                : ''
+            }
+
+          </div>
+
+        </details>
+
+      </article>
+    `;
+  }).join('');
+}
+
+/* ACTIVITY */
+
+async function loadActivity() {
+  const data = await api('/api/activity?limit=20');
+
+  if (!data.activity.length) {
+    $('activityList').innerHTML =
+      '<div class="empty">No activity recorded.</div>';
+    return;
+  }
+
+  $('activityList').innerHTML = data.activity.map(item => `
+    <div class="activity-item">
+
+      <div class="activity-main">
+        <div class="activity-name">
+          ${escapeHtml(item.watcher || item.event_type)}
+        </div>
+
+        <div class="activity-message">
+          ${escapeHtml(item.message || item.event_type)}
+        </div>
+
+        <div class="activity-message">
+          ${escapeHtml(item.status || 'Recorded')}
+        </div>
+      </div>
+
+      <div class="activity-time">
+        ${escapeHtml(formatDate(item.created_at))}
+      </div>
+
+    </div>
+  `).join('');
+}
+
+/* SUBMISSIONS */
+
+async function loadSubmissions() {
+  const data = await api('/api/submissions');
+
+  if (!data.submissions.length) {
+    $('submissionList').innerHTML =
+      '<div class="empty">No submission events recorded.</div>';
+    return;
+  }
+
+  $('submissionList').innerHTML = data.submissions.slice(0, 15).map(item => `
+    <div class="activity-item">
+
+      <div class="activity-main">
+        <div class="activity-name">
+          ${escapeHtml(item.watcher || 'Catalyst')}
+        </div>
+
+        <div class="activity-message">
+          ${escapeHtml(item.message || 'Evidence event')}
+        </div>
+
+        <div class="activity-message">
+          ${escapeHtml(item.side || '—')} ·
+          ${escapeHtml(item.status || 'Recorded')}
+        </div>
+      </div>
+
+      <div class="activity-time">
+        ${escapeHtml(formatDate(item.created_at))}
+      </div>
+
+    </div>
+  `).join('');
+}
+
+/* REFRESH */
+
+async function refreshDashboard() {
+  const tasks = await Promise.allSettled([
+    loadStatus(),
+    loadStats(),
+    loadMarkets(),
+    loadWatchers(),
+    loadResearch(),
+    loadActivity(),
+    loadSubmissions()
+  ]);
+
+  const failures = tasks.filter(task => task.status === 'rejected');
+
+  $('updated').textContent = failures.length
+    ? `${failures.length} SECTION(S) FAILED TO UPDATE`
+    : `UPDATED ${new Date().toLocaleTimeString()}`;
+}
+
+refreshDashboard();
+setInterval(refreshDashboard, 15000);
+</script>
+
+</body>
+</html>

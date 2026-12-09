@@ -1,4 +1,13 @@
-node_modules
+node_modules/
 .env
-data
+.env.*
+!.env.example
+
+data/
 *.txt
+
+check-sqlite.mjs
+catalyst-index-fixed.html
+
+.DS_Store
+Thumbs.db

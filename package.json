@@ -4,13 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "tsx src/main.ts",
-    "test-markets": "tsx src/tools/testMarkets.ts",
-    "test-map": "tsx src/tools/testMap.ts",
-    "feed": "tsx src/feed.ts",
-    "mcp": "tsx src/mcp.ts"
-  },
+  "start": "tsx src/main.ts",
+  "check": "tsc --noEmit",
+  "markets": "tsx src/tools/showMarkets.ts",
+  "test-map": "tsx src/tools/testMap.ts",
+  "feed": "tsx src/feed.ts",
+  "mcp": "tsx src/mcp.ts"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
