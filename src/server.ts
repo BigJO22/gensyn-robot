@@ -1,4 +1,5 @@
 import { getRecentResearch } from './researchStore';
+import { getPendingEvidence } from './evidenceQueue';
 import 'dotenv/config';
 import { createServer } from 'node:http';
 import { db } from './db';
@@ -124,20 +125,37 @@ const server = createServer((req, res) => {
       });
     }
 
-    // Watcher status from recorded activity
+    // Research history
     if (url.pathname === '/api/research') {
-  const limit = Math.min(
-    200,
-    Math.max(1, Number(url.searchParams.get('limit')) || 50)
-  );
+      const limit = Math.min(
+        200,
+        Math.max(1, Number(url.searchParams.get('limit')) || 50)
+      );
 
-  const research = getRecentResearch(limit);
+      const research = getRecentResearch(limit);
 
-  return sendJson(res, 200, {
-    count: research.length,
-    research,
-  });
-}
+      return sendJson(res, 200, {
+        count: research.length,
+        research,
+      });
+    }
+
+    // Pending evidence queue (read-only)
+    if (url.pathname === '/api/pending-evidence') {
+      const limit = Math.min(
+        200,
+        Math.max(1, Number(url.searchParams.get('limit')) || 100)
+      );
+
+      const evidence = getPendingEvidence(limit);
+
+      return sendJson(res, 200, {
+        count: evidence.length,
+        evidence,
+      });
+    }
+
+    // Watcher status
     if (url.pathname === '/api/watchers') {
       const latest = db.prepare(`
         SELECT a.*

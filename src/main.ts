@@ -2,9 +2,14 @@ import 'dotenv/config';
 import './server';
 
 import { fetchMarkets, type Market } from './markets';
-import { submit, type Evidence } from './submit';
+import type { Evidence } from './submit';
 import { recordActivity } from './activity';
 import { saveMarkets } from './marketStore';
+
+import {
+  saveEvidenceCandidate,
+  updateEvidenceGate,
+} from './evidenceQueue';
 
 import { nodejsEvidence } from './watchers/nodejs';
 import { bunEvidence } from './watchers/bun';
@@ -245,7 +250,6 @@ async function cycle(): Promise<void> {
       return;
     }
 
-    // Save retrieved markets to SQLite.
     try {
       saveMarkets(markets);
 
@@ -314,18 +318,48 @@ async function cycle(): Promise<void> {
           `🔎 ${watcher.name}: evaluating ${evidence.side.toUpperCase()} evidence`
         );
 
-        if (!verifyEvidence(evidence, market, watcher)) {
+        // Save every candidate before applying the automated gate.
+        const queueId = saveEvidenceCandidate(
+          evidence,
+          watcher.name,
+          watcher.verification
+        );
+
+        console.log(
+          `📥 Evidence candidate saved to review queue. ID: ${queueId}`
+        );
+
+        // Preserve the existing automated verification gate.
+        const passed = verifyEvidence(evidence, market, watcher);
+
+        if (!passed) {
+          updateEvidenceGate(
+            queueId,
+            false,
+            `Central validation gate blocked this candidate. Verification class: ${watcher.verification}`
+          );
+
           logActivity({
             event_type: 'watcher_run',
             market_id: market.address,
             watcher: watcher.name,
             status: 'evidence_rejected',
             side: evidence.side,
-            message: 'Evidence failed the central validation gate',
+            message: 'Candidate saved; evidence failed the central validation gate',
+            details: {
+              queueId,
+              verificationClass: watcher.verification,
+            },
           });
 
           continue;
         }
+
+        updateEvidenceGate(
+          queueId,
+          true,
+          'Passed automated preliminary validation'
+        );
 
         logActivity({
           event_type: 'watcher_run',
@@ -333,18 +367,20 @@ async function cycle(): Promise<void> {
           watcher: watcher.name,
           status: 'evidence_accepted',
           side: evidence.side,
-          message: 'Evidence passed the preliminary validation gate',
+          message: 'Evidence passed preliminary validation and awaits human review',
           details: {
+            queueId,
             evidenceKey: evidence.key,
             sourceCount: evidence.links.length,
           },
         });
 
         console.log(
-          `🔔 CATALYST PASSED PRELIMINARY GATE: ${watcher.name} → ${evidence.side.toUpperCase()}`
+          `✅ CATALYST QUEUED: ${watcher.name} → ${evidence.side.toUpperCase()}`
         );
 
-        await submit(evidence);
+        // No automatic Delphi submission.
+        // Human approval will be required.
 
       } catch (error) {
         const message =
