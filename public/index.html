@@ -727,137 +727,6 @@ tbody tr:last-child td {
 
 /* PENDING EVIDENCE QUEUE */
 
-async function loadEvidenceQueue() {
-  const data = await api('/api/pending-evidence?limit=100');
-  const records = Array.isArray(data.evidence) ? data.evidence : [];
-
-  const pending = records.filter(
-    item => item.review_status === 'pending'
-  ).length;
-
-  const passed = records.filter(
-    item => item.gate_status === 'passed'
-  ).length;
-
-  const blocked = records.filter(
-    item => item.gate_status === 'blocked'
-  ).length;
-
-  $('queueTotal').textContent = data.count ?? records.length;
-  $('queuePending').textContent = pending;
-  $('queuePassed').textContent = passed;
-  $('queueBlocked').textContent = blocked;
-
-  if (!records.length) {
-    $('evidenceQueueList').innerHTML =
-      '<div class="empty">No evidence candidates have been captured yet.</div>';
-    return;
-  }
-
-  $('evidenceQueueList').innerHTML = records.map(item => {
-    const gate = ['passed', 'blocked'].includes(item.gate_status)
-      ? item.gate_status
-      : 'awaiting';
-
-    const review = ['pending', 'approved', 'rejected'].includes(item.review_status)
-      ? item.review_status
-      : 'unknown';
-
-    let links = [];
-
-    try {
-      const parsed = JSON.parse(item.links_json || '[]');
-      links = Array.isArray(parsed) ? parsed : [];
-    } catch {
-      links = [];
-    }
-
-    const sourceLinks = links.map(link => {
-      const safeUrl = safeSourceUrl(link);
-      if (!safeUrl) return '';
-
-      return `
-        <div class="research-source">
-          <a href="${escapeHtml(safeUrl)}"
-             target="_blank"
-             rel="noopener noreferrer">
-            Open evidence source ↗
-          </a>
-        </div>
-      `;
-    }).join('');
-
-    return `
-      <article class="research-card">
-
-        <div class="research-card-top">
-          <div>
-            <span class="research-status ${escapeHtml(gate)}">
-              Gate: ${escapeHtml(gate)}
-            </span>
-
-            <span class="research-status ${escapeHtml(review)}">
-              Review: ${escapeHtml(review)}
-            </span>
-
-            <h3>${escapeHtml(item.market_question)}</h3>
-          </div>
-
-          <div class="research-meta">
-            ${escapeHtml(formatDate(item.created_at))}
-          </div>
-        </div>
-
-        <div class="research-meta">
-          WATCHER: ${escapeHtml(item.watcher)}
-          &nbsp; | &nbsp;
-          POSITION: ${escapeHtml(String(item.side || '—').toUpperCase())}
-        </div>
-
-        <div class="research-meta">
-          MARKET ID: ${escapeHtml(item.market_id)}
-        </div>
-
-        <details class="research-details">
-          <summary>Inspect evidence candidate</summary>
-
-          <div class="research-detail-content">
-            <p>
-              <strong>Evidence note:</strong><br>
-              ${escapeHtml(item.note)}
-            </p>
-
-            <p>
-              <strong>Verification class:</strong>
-              ${escapeHtml(item.verification_class)}
-            </p>
-
-            <p>
-              <strong>Gate result:</strong><br>
-              ${escapeHtml(item.gate_reason || 'No reason recorded')}
-            </p>
-
-            <p>
-              <strong>Review note:</strong><br>
-              ${escapeHtml(item.review_note || 'Not reviewed yet')}
-            </p>
-
-            <p><strong>Evidence sources:</strong></p>
-            ${sourceLinks || '<p>No valid source links recorded.</p>'}
-
-            ${
-              item.submission_id
-                ? `<p><strong>Delphi submission ID:</strong> ${escapeHtml(item.submission_id)}</p>`
-                : ''
-            }
-          </div>
-        </details>
-
-      </article>
-    `;
-  }).join('');
-}
-
 /* ACTIVITY */
 
 .activity-grid {
@@ -2187,6 +2056,137 @@ async function loadResearch() {
 
           </div>
 
+        </details>
+
+      </article>
+    `;
+  }).join('');
+}
+
+async function loadEvidenceQueue() {
+  const data = await api('/api/pending-evidence?limit=100');
+  const records = Array.isArray(data.evidence) ? data.evidence : [];
+
+  const pending = records.filter(
+    item => item.review_status === 'pending'
+  ).length;
+
+  const passed = records.filter(
+    item => item.gate_status === 'passed'
+  ).length;
+
+  const blocked = records.filter(
+    item => item.gate_status === 'blocked'
+  ).length;
+
+  $('queueTotal').textContent = data.count ?? records.length;
+  $('queuePending').textContent = pending;
+  $('queuePassed').textContent = passed;
+  $('queueBlocked').textContent = blocked;
+
+  if (!records.length) {
+    $('evidenceQueueList').innerHTML =
+      '<div class="empty">No evidence candidates have been captured yet.</div>';
+    return;
+  }
+
+  $('evidenceQueueList').innerHTML = records.map(item => {
+    const gate = ['passed', 'blocked'].includes(item.gate_status)
+      ? item.gate_status
+      : 'awaiting';
+
+    const review = ['pending', 'approved', 'rejected'].includes(item.review_status)
+      ? item.review_status
+      : 'unknown';
+
+    let links = [];
+
+    try {
+      const parsed = JSON.parse(item.links_json || '[]');
+      links = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      links = [];
+    }
+
+    const sourceLinks = links.map(link => {
+      const safeUrl = safeSourceUrl(link);
+      if (!safeUrl) return '';
+
+      return `
+        <div class="research-source">
+          <a href="${escapeHtml(safeUrl)}"
+             target="_blank"
+             rel="noopener noreferrer">
+            Open evidence source ↗
+          </a>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <article class="research-card">
+
+        <div class="research-card-top">
+          <div>
+            <span class="research-status ${escapeHtml(gate)}">
+              Gate: ${escapeHtml(gate)}
+            </span>
+
+            <span class="research-status ${escapeHtml(review)}">
+              Review: ${escapeHtml(review)}
+            </span>
+
+            <h3>${escapeHtml(item.market_question)}</h3>
+          </div>
+
+          <div class="research-meta">
+            ${escapeHtml(formatDate(item.created_at))}
+          </div>
+        </div>
+
+        <div class="research-meta">
+          WATCHER: ${escapeHtml(item.watcher)}
+          &nbsp; | &nbsp;
+          POSITION: ${escapeHtml(String(item.side || '—').toUpperCase())}
+        </div>
+
+        <div class="research-meta">
+          MARKET ID: ${escapeHtml(item.market_id)}
+        </div>
+
+        <details class="research-details">
+          <summary>Inspect evidence candidate</summary>
+
+          <div class="research-detail-content">
+            <p>
+              <strong>Evidence note:</strong><br>
+              ${escapeHtml(item.note)}
+            </p>
+
+            <p>
+              <strong>Verification class:</strong>
+              ${escapeHtml(item.verification_class)}
+            </p>
+
+            <p>
+              <strong>Gate result:</strong><br>
+              ${escapeHtml(item.gate_reason || 'No reason recorded')}
+            </p>
+
+            <p>
+              <strong>Review note:</strong><br>
+              ${escapeHtml(item.review_note || 'Not reviewed yet')}
+            </p>
+
+            <p><strong>Evidence sources:</strong></p>
+            ${sourceLinks || '<p>No valid source links recorded.</p>'}
+
+            ${
+              item.submission_id
+                ? `<p><strong>Delphi submission ID:</strong> ${escapeHtml(item.submission_id)}</p>`
+                : ''
+            }
+          </div>
         </details>
 
       </article>

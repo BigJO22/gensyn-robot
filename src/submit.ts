@@ -145,49 +145,49 @@ export async function submit(e: Evidence) {
     throw new Error('STOP: this exact fact was already sent');
   }
 
-// Dry-run remains the default.
-if (process.env.DRY_RUN !== 'false') {
+  // Dry-run remains the default.
+  if (process.env.DRY_RUN !== 'false') {
 
-  // Prevent repeating identical prepared evidence.
-  if (ledger.preparedBefore(e.market, e.key)) {
+    // Prevent repeating identical prepared evidence.
+    if (ledger.preparedBefore(e.market, e.key)) {
+      logActivity({
+        event_type: 'submission',
+        market_id: e.market,
+        status: 'duplicate_skipped',
+        side: e.side,
+        message: 'Identical evidence was already prepared',
+        details: {
+          evidenceKey: e.key,
+        },
+      });
+
+      console.log('DUPLICATE SKIPPED: Evidence already prepared.');
+
+      return null;
+    }
+
+    ledger.log('dry_run', e);
+
     logActivity({
       event_type: 'submission',
       market_id: e.market,
-      status: 'duplicate_skipped',
+      status: 'dry_run',
       side: e.side,
-      message: 'Identical evidence was already prepared',
+      message: 'Evidence prepared but not sent to Delphi',
       details: {
         evidenceKey: e.key,
+        sourceCount: links.length,
+        question: e.question,
       },
     });
 
-    console.log('DUPLICATE SKIPPED: Evidence already prepared.');
+    console.log(
+      `DRY RUN (nothing sent). Side: ${e.side.toUpperCase()}\n` +
+      `${e.note}\nSources: ${links.join(', ')}`
+    );
 
     return null;
   }
-
-  ledger.log('dry_run', e);
-
-  logActivity({
-    event_type: 'submission',
-    market_id: e.market,
-    status: 'dry_run',
-    side: e.side,
-    message: 'Evidence prepared but not sent to Delphi',
-    details: {
-      evidenceKey: e.key,
-      sourceCount: links.length,
-      question: e.question,
-    },
-  });
-
-  console.log(
-    `DRY RUN (nothing sent). Side: ${e.side.toUpperCase()}\n` +
-    `${e.note}\nSources: ${links.join(', ')}`
-  );
-
-  return null;
-}
 
   if (!process.env.DELPHI_API_ACCESS_KEY) {
     throw new Error('STOP: Delphi API key is missing');
@@ -230,9 +230,18 @@ if (process.env.DRY_RUN !== 'false') {
     );
   }
 
+  // Delphi may return dailyCapLeft as a numeric string.
+  const dailyCapLeft =
+    typeof limits.dailyCapLeft === 'number'
+      ? limits.dailyCapLeft
+      : typeof limits.dailyCapLeft === 'string' &&
+          limits.dailyCapLeft.trim() !== ''
+        ? Number(limits.dailyCapLeft)
+        : NaN;
+
   if (
-    !Number.isFinite(limits.dailyCapLeft) ||
-    limits.dailyCapLeft <= 0
+    !Number.isFinite(dailyCapLeft) ||
+    dailyCapLeft <= 0
   ) {
     throw new Error(
       `STOP: daily limit reached or could not be verified. Resets ${limits.dailyCapResetAt ?? 'unknown'}`
